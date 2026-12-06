@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Terac brand tokens */
+@theme {
+  --color-blue: #0a06f7;
+  --color-blue-deep: #0704b8;
+  --color-cream: #f7f6f2;
+  --color-ink: #111111;
+  --color-white: #ffffff;
+  --color-line: rgb(17 17 17 / 0.1);
+  --color-muted: rgb(17 17 17 / 0.56);
+
+  --font-display: var(--font-sofia), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Brand rule: no Geist Mono. "mono" role = Geist with tabular figures. */
+  --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+
+@utility label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Headings: Geist SemiBold (brand kit) */
+@utility display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+/* Expressive condensed accent: ID card name + footer only */
+@utility condensed {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+
+/* subtle dot grid (Cursor/Exa style backgrounds) */
+.font-mono {
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: -0.01em;
+}
+
+@utility dotgrid {
+  background-image: radial-gradient(rgb(17 17 17 / 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
