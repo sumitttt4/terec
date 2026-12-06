@@ -1,28 +1,12 @@
 import Link from "next/link";
 import { Landing } from "@/components/landing";
 import { Logo } from "@/components/logo";
+import { SiteHeader } from "@/components/site";
 
 export default function Home() {
   return (
     <main>
-      <header className="sticky top-0 z-30 border-b border-line bg-cream/80 backdrop-blur-md">
-        <nav className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-6">
-          <Link href="/" aria-label="Terac home">
-            <Logo className="h-8" />
-          </Link>
-          <div className="hidden items-center gap-8 text-sm text-muted md:flex">
-            <a href="#how" className="transition hover:text-ink">How it works</a>
-            <a href="#join" className="transition hover:text-ink">For experts</a>
-            <Link href="/dashboard" className="transition hover:text-ink">Dashboard</Link>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="hidden text-sm text-muted transition hover:text-ink sm:block">Log in</Link>
-            <a href="#join" className="rounded-full bg-ink px-4 py-2 text-sm text-white transition hover:bg-blue">
-              Get verified
-            </a>
-          </div>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <Landing>
       <section id="how" className="scroll-mt-16">
@@ -48,7 +32,10 @@ export default function Home() {
           <div className="display text-[clamp(64px,13vw,200px)] text-white">Know more.</div>
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
             <Logo className="h-8" inverted />
-            <span className="text-sm text-white/60">© 2026 Terac. Studios 01.</span>
+            <div className="flex flex-wrap items-center gap-6 text-sm text-white/60">
+              <Link href="/cards" className="transition hover:text-white">All screens</Link>
+              <span>© 2026 Terac. Studios 01.</span>
+            </div>
           </div>
         </div>
       </footer>

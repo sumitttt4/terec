@@ -7,7 +7,10 @@ import { Earnings, INITIAL_EARNINGS, type EarningsState } from "@/components/das
 import { Engagements } from "@/components/dashboard/engagements";
 import { Invitations } from "@/components/dashboard/invitations";
 import { Overview } from "@/components/dashboard/overview";
+import { INITIAL_MESSAGES, Messages, type MessagesState } from "@/components/dashboard/messages";
 import { INITIAL_PROFILE, Profile, type ProfileState } from "@/components/dashboard/profile";
+import { INITIAL_SETTINGS, Settings, type SettingsState } from "@/components/dashboard/settings";
+import { Verification } from "@/components/dashboard/verification";
 import { Toast, type ToastMsg } from "@/components/dashboard/ui";
 import { Icon, type IconName } from "@/components/icons";
 import { Logo } from "@/components/logo";
@@ -17,8 +20,11 @@ const NAV = [
   ["overview", "Overview", "overview"],
   ["invitations", "Invitations", "inbox"],
   ["engagements", "Engagements", "briefcase"],
+  ["messages", "Messages", "message"],
   ["earnings", "Earnings", "wallet"],
   ["profile", "Profile & ID", "id"],
+  ["verification", "Verification", "shield"],
+  ["settings", "Settings", "sliders"],
 ] as const satisfies readonly (readonly [string, string, IconName])[];
 type View = (typeof NAV)[number][0];
 const isView = (v: string): v is View => NAV.some(([k]) => k === v);
@@ -41,6 +47,8 @@ export default function Dashboard() {
   // Held here (not inside the tab views) so changes persist across tab switches.
   const [earnings, updateEarnings] = useMerged<EarningsState>(INITIAL_EARNINGS);
   const [profile, updateProfile] = useMerged<ProfileState>(INITIAL_PROFILE);
+  const [messages, updateMessages] = useMerged<MessagesState>(INITIAL_MESSAGES);
+  const [settings, updateSettings] = useMerged<SettingsState>(INITIAL_SETTINGS);
   const me = profile.saved;
   const initials = me.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "TX";
   const search = useRef<HTMLInputElement>(null);
@@ -119,7 +127,8 @@ export default function Dashboard() {
 
   const newCount = invites.filter((i) => i.status === "new").length;
   const activeCount = engagements.filter((e) => !e.milestones.every((m) => m.done)).length;
-  const badge = (v: View) => (v === "invitations" ? newCount : v === "engagements" ? activeCount : 0);
+  const unread = messages.threads.reduce((n, t) => n + t.unread, 0);
+  const badge = (v: View) => (v === "invitations" ? newCount : v === "engagements" ? activeCount : v === "messages" ? unread : 0);
   const title = NAV.find(([k]) => k === view)![1];
 
   return (
@@ -143,7 +152,7 @@ export default function Dashboard() {
                 <Icon name={icon} className={`relative size-[18px] ${on ? "text-blue" : ""}`} />
                 <span className="relative flex-1">{label}</span>
                 {b > 0 && (
-                  <span className={`relative min-w-5 rounded-md px-1.5 py-px text-center text-[11px] font-semibold tabular-nums ${key === "invitations" ? "bg-blue text-white" : "bg-ink/[0.07] text-ink"}`}>{b}</span>
+                  <span className={`relative min-w-5 rounded-md px-1.5 py-px text-center text-[11px] font-semibold tabular-nums ${key === "invitations" || key === "messages" ? "bg-blue text-white" : "bg-ink/[0.07] text-ink"}`}>{b}</span>
                 )}
               </a>
             );
@@ -222,6 +231,9 @@ export default function Dashboard() {
             {view === "engagements" && <Engagements engagements={engagements} query={query} toggle={toggle} log={log} open={open} />}
             {view === "earnings" && <Earnings state={earnings} update={updateEarnings} notify={notify} />}
             {view === "profile" && <Profile state={profile} update={updateProfile} notify={notify} />}
+            {view === "messages" && <Messages state={messages} update={updateMessages} query={query} />}
+            {view === "verification" && <Verification creds={profile.creds} setCreds={(creds) => updateProfile({ creds })} notify={notify} />}
+            {view === "settings" && <Settings state={settings} update={updateSettings} notify={notify} />}
           </motion.div>
         </AnimatePresence>
       </main>
