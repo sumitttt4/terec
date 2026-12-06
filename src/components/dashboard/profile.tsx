@@ -7,18 +7,51 @@ import { CREDENTIALS, type Credential } from "@/lib/dashboard-data";
 import { DEFAULT_EXPERT, type Expert } from "@/lib/expert";
 import { PageHead, Panel, Switch, Tag } from "./ui";
 
-export function Profile({ notify }: { notify: (m: string) => void }) {
-  const [saved, setSaved] = useState<Expert>(DEFAULT_EXPERT);
-  const [draft, setDraft] = useState<Expert>(DEFAULT_EXPERT);
-  const [bio, setBio] = useState("Interventional cardiologist, 12 years in practice. Interested in clinical AI safety and guideline-grounded evaluation.");
-  const [topics, setTopics] = useState(["Cardiology", "Heart failure", "ECG", "Clinical AI safety"]);
-  const [topic, setTopic] = useState("");
-  const [open, setOpen] = useState(true);
-  const [digest, setDigest] = useState(true);
-  const [creds, setCreds] = useState<Credential[]>(CREDENTIALS);
+/** Lives in the dashboard shell so edits (saved or not) survive tab switches. */
+export type ProfileState = {
+  saved: Expert;
+  draft: Expert;
+  bio: string;
+  topics: string[];
+  savedBio: string;
+  savedTopics: string[];
+  open: boolean;
+  digest: boolean;
+  creds: Credential[];
+};
 
-  const dirty = JSON.stringify(saved) !== JSON.stringify(draft);
-  const set = <K extends keyof Expert>(k: K, v: Expert[K]) => setDraft((d) => ({ ...d, [k]: v }));
+const BIO = "Interventional cardiologist, 12 years in practice. Interested in clinical AI safety and guideline-grounded evaluation.";
+const TOPICS = ["Cardiology", "Heart failure", "ECG", "Clinical AI safety"];
+
+export const INITIAL_PROFILE: ProfileState = {
+  saved: DEFAULT_EXPERT,
+  draft: DEFAULT_EXPERT,
+  bio: BIO,
+  topics: TOPICS,
+  savedBio: BIO,
+  savedTopics: TOPICS,
+  open: true,
+  digest: true,
+  creds: CREDENTIALS,
+};
+
+type Props = {
+  state: ProfileState;
+  update: (patch: Partial<ProfileState> | ((s: ProfileState) => Partial<ProfileState>)) => void;
+  notify: (m: string) => void;
+};
+
+export function Profile({ state, update, notify }: Props) {
+  const { saved, draft, bio, topics, open, digest, creds } = state;
+  const [topic, setTopic] = useState("");
+  const setBio = (b: string) => update({ bio: b });
+  const setTopics = (t: string[]) => update({ topics: t });
+  const setOpen = (v: boolean) => update({ open: v });
+  const setDigest = (v: boolean) => update({ digest: v });
+  const setCreds = (c: Credential[]) => update({ creds: c });
+
+  const dirty = JSON.stringify(saved) !== JSON.stringify(draft) || bio !== state.savedBio || topics.join("|") !== state.savedTopics.join("|");
+  const set = <K extends keyof Expert>(k: K, v: Expert[K]) => update((s) => ({ draft: { ...s.draft, [k]: v } }));
 
   function addTopic() {
     const t = topic.trim();
@@ -117,13 +150,13 @@ export function Profile({ notify }: { notify: (m: string) => void }) {
               </Field>
             </div>
             <div className="flex justify-end gap-2 border-t border-line p-4">
-              <button disabled={!dirty} onClick={() => setDraft(saved)} className="rounded-full px-4 py-2 text-sm text-muted hover:text-ink disabled:opacity-30">
+              <button disabled={!dirty} onClick={() => update((s) => ({ draft: s.saved, bio: s.savedBio, topics: s.savedTopics }))} className="rounded-full px-4 py-2 text-sm text-muted hover:text-ink disabled:opacity-30">
                 Reset
               </button>
               <button
                 disabled={!dirty}
                 onClick={() => {
-                  setSaved(draft);
+                  update((s) => ({ saved: s.draft, savedBio: s.bio, savedTopics: s.topics }));
                   notify("Profile saved · ID card updated");
                 }}
                 className="rounded-full bg-blue px-5 py-2 text-sm text-white transition hover:bg-blue-deep disabled:bg-ink/10 disabled:text-ink/40"

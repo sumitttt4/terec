@@ -13,7 +13,7 @@ Then open http://localhost:3000 for the homepage and join flow, and http://local
 
 ## Brand tokens (`src/app/globals.css`)
 - Colours: blue `#0A06F7`, white `#FFFFFF`, cream `#F7F6F2`, ink `#111111`
-- Type: Geist (headings SemiBold, body Regular, UI labels Medium), per the brand kit. **No Geist Mono.** Numbers and IDs use Geist with tabular figures.
+- Type: Manrope throughout (headings SemiBold, body Regular, UI labels Medium). Numbers and IDs use Manrope with tabular figures; no monospace font.
 - Logo: `src/components/logo.tsx` is a **placeholder**. Swap in the official mark from the Terac Brand Kit (Figma).
 
 ## Cards

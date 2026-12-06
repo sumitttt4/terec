@@ -8,11 +8,20 @@ import { EarningsChart, PageHead, Panel, Tag } from "./ui";
 
 type Range = "3m" | "6m" | "12m";
 
-export function Earnings({ notify }: { notify: (m: string) => void }) {
-  const [range, setRange] = useState<Range>("12m");
-  const [balance, setBalance] = useState(1486.5);
+/** Lives in the dashboard shell so it survives tab switches. */
+export type EarningsState = { range: Range; balance: number; payouts: Payout[] };
+export const INITIAL_EARNINGS: EarningsState = { range: "12m", balance: 1486.5, payouts: PAYOUTS };
+
+type Props = {
+  state: EarningsState;
+  update: (patch: Partial<EarningsState> | ((s: EarningsState) => Partial<EarningsState>)) => void;
+  notify: (m: string) => void;
+};
+
+export function Earnings({ state, update, notify }: Props) {
+  const { range, balance, payouts } = state;
   const [confirming, setConfirming] = useState(false);
-  const [payouts, setPayouts] = useState<Payout[]>(PAYOUTS);
+  const setRange = (r: Range) => update({ range: r });
 
   const n = range === "3m" ? 3 : range === "6m" ? 6 : 12;
   const values = EARNINGS.slice(-n);
@@ -21,9 +30,11 @@ export function Earnings({ notify }: { notify: (m: string) => void }) {
   const totalKind = BY_KIND.reduce((s, [, v]) => s + v, 0);
 
   function withdraw() {
-    setPayouts((p) => [{ id: "PO-8826", date: "Dec 06", amount: balance, status: "Pending", ref: "Instant withdrawal" }, ...p]);
+    update((s) => ({
+      balance: 0,
+      payouts: [{ id: `PO-${8826 + s.payouts.length - PAYOUTS.length}`, date: "Dec 06", amount: s.balance, status: "Pending", ref: "Instant withdrawal" }, ...s.payouts],
+    }));
     notify(`${usd(balance, true)} on its way to •••• 4821`);
-    setBalance(0);
     setConfirming(false);
   }
 

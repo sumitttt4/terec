@@ -10,9 +10,10 @@ type Props = {
   query: string;
   respond: (id: string, s: InviteStatus) => void;
   open: (view: string, id?: string) => void;
+  name: string;
 };
 
-export function Overview({ invites, query, respond, open }: Props) {
+export function Overview({ invites, query, respond, open, name }: Props) {
   const newCount = invites.filter((i) => i.status === "new").length;
   const accepted = invites.filter((i) => i.status === "accepted");
   const pipeline = accepted.reduce((s, i) => s + i.rate * i.hours, 0);
@@ -21,7 +22,7 @@ export function Overview({ invites, query, respond, open }: Props) {
     <>
       <PageHead
         kicker="Sun 06 Dec"
-        title="Good morning, Ada."
+        title={`Good morning, ${name.split(/\s+/)[0] || "there"}.`}
         aside={
           <p className="max-w-xs text-sm text-muted">
             <span className="font-mono text-ink">{newCount}</span> invitations need a response. Your acceptance window

@@ -10,9 +10,9 @@
   --color-line: rgb(17 17 17 / 0.1);
   --color-muted: rgb(17 17 17 / 0.56);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  /* Brand rule: no Geist Mono. "mono" role = Geist with tabular figures. */
-  --font-mono: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* Manrope throughout. "mono" role = Manrope with tabular figures (no monospace). */
+  --font-mono: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -41,12 +41,12 @@ body {
   text-transform: uppercase;
 }
 
-/* Headings: Geist SemiBold (brand kit) */
+/* Headings: Manrope SemiBold */
 @utility display {
   font-family: var(--font-sans);
   font-weight: 600;
   line-height: 0.98;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
 }
 
 

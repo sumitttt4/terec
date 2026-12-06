@@ -3,15 +3,14 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Earnings } from "@/components/dashboard/earnings";
+import { Earnings, INITIAL_EARNINGS, type EarningsState } from "@/components/dashboard/earnings";
 import { Engagements } from "@/components/dashboard/engagements";
 import { Invitations } from "@/components/dashboard/invitations";
 import { Overview } from "@/components/dashboard/overview";
-import { Profile } from "@/components/dashboard/profile";
+import { INITIAL_PROFILE, Profile, type ProfileState } from "@/components/dashboard/profile";
 import { Toast } from "@/components/dashboard/ui";
 import { Logo } from "@/components/logo";
 import { ENGAGEMENTS, INVITES, type Engagement, type InviteStatus } from "@/lib/dashboard-data";
-import { DEFAULT_EXPERT as me } from "@/lib/expert";
 
 const NAV = [
   ["overview", "Overview", "◧"],
@@ -23,6 +22,14 @@ const NAV = [
 type View = (typeof NAV)[number][0];
 const isView = (v: string): v is View => NAV.some(([k]) => k === v);
 
+type Patch<T> = Partial<T> | ((s: T) => Partial<T>);
+/** useState for an object, with a merge-style updater. */
+function useMerged<T extends object>(initial: T) {
+  const [state, setState] = useState(initial);
+  const update = useCallback((p: Patch<T>) => setState((s) => ({ ...s, ...(typeof p === "function" ? p(s) : p) })), []);
+  return [state, update] as const;
+}
+
 export default function Dashboard() {
   const [view, setView] = useState<View>("overview");
   const [invites, setInvites] = useState(INVITES);
@@ -30,6 +37,11 @@ export default function Dashboard() {
   const [selected, setSelected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  // Held here (not inside the tab views) so changes persist across tab switches.
+  const [earnings, updateEarnings] = useMerged<EarningsState>(INITIAL_EARNINGS);
+  const [profile, updateProfile] = useMerged<ProfileState>(INITIAL_PROFILE);
+  const me = profile.saved;
+  const initials = me.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "—";
   const search = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -135,7 +147,7 @@ export default function Dashboard() {
           </div>
         </a>
         <div className="mt-3 flex items-center gap-3 px-2 py-2">
-          <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-medium text-white">AO</span>
+          <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-medium text-white">{initials}</span>
           <div className="min-w-0 text-sm">
             <div className="truncate">{me.name}</div>
             <div className="truncate text-[11px] text-muted">{me.specialty}</div>
@@ -189,11 +201,11 @@ export default function Dashboard() {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="mx-auto max-w-[1180px] space-y-6 px-6 py-8"
           >
-            {view === "overview" && <Overview invites={invites} query={query} respond={respond} open={open} />}
+            {view === "overview" && <Overview invites={invites} query={query} respond={respond} open={open} name={me.name} />}
             {view === "invitations" && <Invitations invites={invites} query={query} respond={respond} selected={selected} select={setSelected} notify={notify} />}
             {view === "engagements" && <Engagements engagements={engagements} query={query} toggle={toggle} log={log} />}
-            {view === "earnings" && <Earnings notify={notify} />}
-            {view === "profile" && <Profile notify={notify} />}
+            {view === "earnings" && <Earnings state={earnings} update={updateEarnings} notify={notify} />}
+            {view === "profile" && <Profile state={profile} update={updateProfile} notify={notify} />}
           </motion.div>
         </AnimatePresence>
       </main>
