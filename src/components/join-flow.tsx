@@ -115,7 +115,7 @@ export function JoinFlow() {
                         state === "active" ? "text-blue" : state === "done" ? "text-ink/70" : "text-ink/30"
                       }`}
                     >
-                      {state === "done" ? "● Done" : state === "active" ? "◐ Active" : "○ Pending"}
+                      {state === "done" ? "● Done" : state === "active" ? "● Active" : "○ Pending"}
                     </span>
                   </button>
                 </li>

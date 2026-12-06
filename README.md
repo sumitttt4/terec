@@ -19,6 +19,11 @@ Then open http://localhost:3000 for the homepage and join flow, and http://local
 ## Cards
 1. **Hero + ID card**: `src/components/hero.tsx`, `src/components/id-card.tsx`. The card tilts toward the pointer, has a glare and holographic sheen that follow it, and flips on click or Enter.
 2. **Join flow**: `src/components/join-flow.tsx`. Four steps (identity, expertise, simulated verification, rate and availability) with a live ID card preview that is "issued" at the end.
-3. **Dashboard**: `src/app/dashboard/page.tsx`. Sidebar, ⌘K search, metrics, an earnings chart you can hover, an activity feed, and an invitations table you can filter, accept or decline.
+3. **Dashboard**: `src/app/dashboard/page.tsx`, with views in `src/components/dashboard/`. Each tab has its own link (`/dashboard#invitations` and so on).
+   - **Overview**: metrics (click through to tabs), an earnings chart you can hover, activity, and the invitations table.
+   - **Invitations**: inbox plus a detail pane (brief, deliverables, rate, scope and total, match reasons), accept, decline or undo, and a box to ask the client a question.
+   - **Engagements**: hours logged against budget, milestones you can tick off, and quick time logging. Accepting an invitation creates an engagement here.
+   - **Earnings**: 3, 6 or 12 month range, a breakdown by engagement type, payouts history, and an instant withdrawal with a confirm step.
+   - **Profile & ID**: the ID card updates live as you edit the profile, plus topics, availability switches, and credentials with a renew action.
 
 All figures are sample data. Screenshots are in `docs/screens/`.
