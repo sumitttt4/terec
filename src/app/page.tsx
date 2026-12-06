@@ -47,7 +47,7 @@ export default function Home() {
 
       <footer className="bg-ink text-white">
         <div className="mx-auto max-w-[1240px] px-6 pt-20 pb-10">
-          <div className="condensed text-[clamp(72px,16vw,240px)] text-white">Know more.</div>
+          <div className="display text-[clamp(64px,13vw,200px)] text-white">Know more.</div>
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
             <Logo className="h-5" inverted />
             <span className="label text-white/50">© 2026 Terac · Studios 01</span>

@@ -99,7 +99,7 @@ export function IdCard({ expert, status = "issued", className = "" }: Props) {
 
               <div>
                 <div className="label text-[10px] text-white/60">Name</div>
-                <div className="condensed mt-1 truncate text-[clamp(30px,4.6vw,52px)]">
+                <div className="display mt-1.5 truncate text-[clamp(24px,3.4vw,38px)]">
                   {expert.name || "Your name"}
                 </div>
               </div>

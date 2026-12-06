@@ -14,7 +14,6 @@ Then open http://localhost:3000 for the homepage and join flow, and http://local
 ## Brand tokens (`src/app/globals.css`)
 - Colours: blue `#0A06F7`, white `#FFFFFF`, cream `#F7F6F2`, ink `#111111`
 - Type: Geist (headings SemiBold, body Regular, UI labels Medium), per the brand kit. **No Geist Mono.** Numbers and IDs use Geist with tabular figures.
-  Sofia Sans Extra Condensed is used as an accent only, on the ID card name and the footer.
 - Logo: `src/components/logo.tsx` is a **placeholder**. Swap in the official mark from the Terac Brand Kit (Figma).
 
 ## Cards
