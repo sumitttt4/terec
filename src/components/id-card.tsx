@@ -92,7 +92,7 @@ export function IdCard({ expert, status = "issued", className = "" }: Props) {
 
             <div className="relative flex h-full flex-col justify-between p-[6%]">
               <div className="flex items-start justify-between">
-                <Logo className="h-[clamp(16px,2.2vw,22px)]" inverted />
+                <Logo className="h-[clamp(22px,3vw,30px)] -ml-0.5" inverted />
                 <span className="label rounded-full border border-white/40 px-2 py-0.5 text-[10px]">
                   {draft ? "Draft · Pending" : "Expert ID · Verified"}
                 </span>

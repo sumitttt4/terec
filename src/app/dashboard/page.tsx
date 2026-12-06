@@ -126,7 +126,7 @@ export default function Dashboard() {
     <div className="flex min-h-screen bg-cream">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-cream-2 px-3 py-4 md:flex">
         <Link href="/" className="px-3 py-2">
-          <Logo className="h-5" />
+          <Logo className="h-7" />
         </Link>
         <nav className="mt-6 space-y-0.5">
           {NAV.map(([key, label, icon]) => {
@@ -173,7 +173,7 @@ export default function Dashboard() {
         <header className="sticky top-0 z-20 border-b border-line bg-cream/85 backdrop-blur-md">
           <div className="flex h-14 items-center gap-4 px-6">
             <Link href="/" className="md:hidden">
-              <Logo className="h-5" />
+              <Logo className="h-6" />
             </Link>
             <div className="hidden items-center gap-2 text-sm md:flex">
               <span className="text-muted">Workspace</span>

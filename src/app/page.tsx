@@ -8,7 +8,7 @@ export default function Home() {
       <header className="sticky top-0 z-30 border-b border-line bg-cream/80 backdrop-blur-md">
         <nav className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-6">
           <Link href="/" aria-label="Terac home">
-            <Logo className="h-6" />
+            <Logo className="h-8" />
           </Link>
           <div className="hidden items-center gap-8 text-sm text-muted md:flex">
             <a href="#how" className="transition hover:text-ink">How it works</a>
@@ -47,7 +47,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1240px] px-6 pt-20 pb-10">
           <div className="display text-[clamp(64px,13vw,200px)] text-white">Know more.</div>
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
-            <Logo className="h-5" inverted />
+            <Logo className="h-8" inverted />
             <span className="text-sm text-white/60">© 2026 Terac. Studios 01.</span>
           </div>
         </div>

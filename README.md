@@ -15,7 +15,7 @@ Then open http://localhost:3000 for the homepage and join flow, and http://local
 - Colours: blue `#0A06F7`, white `#FFFFFF`, cream `#F7F6F2`, ink `#111111`
 - Type: Manrope throughout (headings SemiBold, body Regular, UI labels Medium). Numbers and IDs use Manrope with tabular figures; no monospace font.
 - Design rules (from the Impeccable design review): no small labels above headings, a single SVG icon set (`src/components/icons.tsx`) instead of Unicode glyphs, secondary text kept at 4.5:1 contrast or better, browser surfaces themed (caret, scrollbars, focus), and toasts in the bottom-right that clear when you change tab.
-- Logo: `src/components/logo.tsx` is a **placeholder**. Swap in the official mark from the Terac Brand Kit (Figma).
+- Logo: `src/components/logo.tsx` draws the official Terac lockup (mark + wordmark), copied verbatim from terac.com/brand/wordmark-light.svg. Source files live in `public/brand/`; the favicon is `src/app/icon.svg`.
 
 ## Cards
 1. **Hero + ID card**: `src/components/hero.tsx`, `src/components/id-card.tsx`. The card tilts toward the pointer, has a glare and holographic sheen that follow it, and flips on click or Enter.
