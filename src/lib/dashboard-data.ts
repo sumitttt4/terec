@@ -178,7 +178,7 @@ export const CREDENTIALS: Credential[] = [
   { name: "Board certification · Cardiology", issuer: "Medical board", status: "Verified", expires: "Dec 2031" },
   { name: "Medical licence", issuer: "State licensing body", status: "Expiring", expires: "Feb 2027" },
   { name: "Government ID", issuer: "Identity check", status: "Verified", expires: "Mar 2030" },
-  { name: "Fellowship · Interventional", issuer: "Teaching hospital", status: "In review", expires: "—" },
+  { name: "Fellowship · Interventional", issuer: "Teaching hospital", status: "In review", expires: "" },
 ];
 
 export const usd = (n: number, cents = false) =>

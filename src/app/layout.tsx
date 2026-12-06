@@ -5,7 +5,7 @@ import "./globals.css";
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Terac — The network for verified experts",
+  title: "Terac | The network for verified experts",
   description: "Get verified once. Get paid for what you know.",
 };
 

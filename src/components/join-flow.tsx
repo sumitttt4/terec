@@ -259,7 +259,7 @@ export function JoinFlow({ initialName = "" }: { initialName?: string }) {
                             >
                               <span>{c}</span>
                               <span className={verify === "done" ? "text-blue" : "text-muted"}>
-                                {verify === "done" ? "PASS" : verify === "checking" ? "…" : "—"}
+                                {verify === "done" ? "PASS" : verify === "checking" ? "…" : "Queued"}
                               </span>
                             </motion.li>
                           ))}

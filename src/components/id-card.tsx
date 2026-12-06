@@ -107,7 +107,7 @@ export function IdCard({ expert, status = "issued", className = "" }: Props) {
 
               <div className="grid grid-cols-4 gap-3 font-mono text-[clamp(9px,1vw,12px)]">
                 <Field k="ID" v={draft ? "TX-••••-••••" : expert.id} wide />
-                <Field k="Field" v={expert.field || "—"} />
+                <Field k="Field" v={expert.field || "Not set"} />
                 <Field k="Tier" v={expert.tier} />
                 <Field k="Since" v={expert.since} />
                 <div className="col-span-3 flex h-6 items-end gap-[2px]">
@@ -142,7 +142,7 @@ export function IdCard({ expert, status = "issued", className = "" }: Props) {
             <div className="grid h-[84%] grid-cols-[1fr_auto] gap-[6%] p-[6%]">
               <div className="flex flex-col justify-between font-mono text-[clamp(9px,1vw,12px)]">
                 <div className="space-y-1.5">
-                  <Row k="Specialty" v={expert.specialty || "—"} />
+                  <Row k="Specialty" v={expert.specialty || "Not set"} />
                   <Row k="Experience" v={`${expert.years} yrs`} />
                   <Row k="Rate" v={`$${expert.rate}/hr`} />
                   <Row k="Availability" v={`${expert.hoursPerWeek} h/wk`} />

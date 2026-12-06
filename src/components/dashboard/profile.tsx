@@ -178,7 +178,7 @@ export function Profile({ state, update, notify }: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium">{c.name}</div>
                     <div className="text-sm text-muted">
-                      {c.issuer} · <span className="tabular-nums">{c.expires === "—" ? "No expiry" : `Expires ${c.expires}`}</span>
+                      {c.issuer} · <span className="tabular-nums">{!c.expires ? "No expiry" : `Expires ${c.expires}`}</span>
                     </div>
                   </div>
                   {c.status === "Expiring" ? (

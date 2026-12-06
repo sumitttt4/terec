@@ -1,4 +1,4 @@
-# Terac Studios 01 — Product (V29)
+# Terac Studios 01: Product (V29)
 
 Homepage hero and Expert ID card, join flow, and expert dashboard. Built with Next.js, TypeScript, Tailwind v4 and Framer Motion.
 

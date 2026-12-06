@@ -42,7 +42,7 @@ export default function Dashboard() {
   const [earnings, updateEarnings] = useMerged<EarningsState>(INITIAL_EARNINGS);
   const [profile, updateProfile] = useMerged<ProfileState>(INITIAL_PROFILE);
   const me = profile.saved;
-  const initials = me.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "—";
+  const initials = me.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "TX";
   const search = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
