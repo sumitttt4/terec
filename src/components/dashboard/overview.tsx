@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { ACTIVITY, EARNINGS, MONTHS, usd, type Invite, type InviteStatus } from "@/lib/dashboard-data";
-import { Bar, EarningsChart, PageHead, Panel, Tag } from "./ui";
+import { Dot, Icon } from "@/components/icons";
+import { Bar, EarningsChart, PageHead, Panel, PanelTitle, Tag } from "./ui";
 
 type Props = {
   invites: Invite[];
@@ -21,66 +22,71 @@ export function Overview({ invites, query, respond, open, name }: Props) {
   return (
     <>
       <PageHead
-        kicker="Sun 06 Dec"
         title={`Good morning, ${name.split(/\s+/)[0] || "there"}.`}
         aside={
-          <p className="max-w-xs text-sm text-muted">
-            <span className="font-mono text-ink">{newCount}</span> invitations need a response. Your acceptance window
-            closes in <span className="font-mono text-ink">48h</span>.
+          <p className="max-w-sm text-sm text-muted">
+            Sunday 6 December.{" "}
+            {newCount > 0 ? (
+              <button onClick={() => open("invitations")} className="text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
+                {newCount} {newCount === 1 ? "invitation needs" : "invitations need"} a response
+              </button>
+            ) : (
+              "You're all caught up"
+            )}
+            .
           </p>
         }
       />
 
       <section className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-white lg:grid-cols-4">
         {[
-          ["Earned · Dec", usd(EARNINGS[11]), "+22.1% vs Nov", "earnings"],
+          ["Earned in December", usd(EARNINGS[11]), "+22.1% vs November", "earnings"],
           ["Pipeline", usd(pipeline), `${accepted.length} accepted`, "engagements"],
-          ["Avg. rating", "4.92", "38 reviews", "profile"],
-          ["Response time", "2h 14m", "18m faster", "invitations"],
+          ["Average rating", "4.92", "From 38 reviews", "profile"],
+          ["Response time", "2h 14m", "18m faster than last month", "invitations"],
         ].map(([k, v, d, to], i) => (
           <button
             key={k}
             onClick={() => open(to)}
             className={`group p-5 text-left transition hover:bg-cream/60 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}
           >
-            <div className="label flex justify-between text-muted">
+            <div className="flex items-center justify-between text-sm text-muted">
               {k}
-              <span className="opacity-0 transition group-hover:opacity-100">→</span>
+              <Icon name="arrowRight" className="size-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
             </div>
-            <motion.div key={v} initial={{ opacity: 0.3, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 font-mono text-3xl tracking-tight">
+            <motion.div key={v} initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} className="mt-2 text-[1.75rem] font-semibold tabular-nums tracking-[-0.02em]">
               {v}
             </motion.div>
-            <div className="mt-1 font-mono text-xs text-blue">{d}</div>
+            <div className="mt-0.5 text-sm text-muted">{d}</div>
           </button>
         ))}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Panel className="p-5">
-          <EarningsChart values={EARNINGS} labels={MONTHS} />
+          <EarningsChart values={EARNINGS} labels={MONTHS} height="h-64" />
         </Panel>
         <Panel className="p-5">
-          <div className="label text-muted">Activity</div>
-          <ol className="mt-4 space-y-4">
-            {ACTIVITY.map((a) => (
-              <li key={a.e} className="grid grid-cols-[auto_1fr] gap-3">
-                <span className="mt-1.5 size-1.5 rounded-full bg-blue" />
+          <PanelTitle>Activity</PanelTitle>
+          <ol className="relative mt-4 space-y-4 before:absolute before:top-2 before:bottom-2 before:left-[2.5px] before:w-px before:bg-line">
+            {ACTIVITY.map((a, i) => (
+              <li key={a.e} className="relative grid grid-cols-[auto_1fr] gap-3">
+                <Dot filled={i === 0} className={`mt-[7px] ring-4 ring-white ${i === 0 ? "text-blue" : "text-ink/40"}`} />
                 <div>
                   <div className="text-sm">{a.e}</div>
-                  <div className="mt-0.5 flex gap-3 font-mono text-[11px] text-muted">
-                    <span>{a.t}</span>
-                    <span>{a.ref}</span>
+                  <div className="mt-0.5 text-xs tabular-nums text-muted">
+                    {a.t} · {a.ref}
                   </div>
                 </div>
               </li>
             ))}
           </ol>
-          <button onClick={() => open("earnings")} className="mt-6 block w-full rounded-xl bg-cream p-4 text-left transition hover:ring-1 hover:ring-line">
-            <div className="flex justify-between font-mono text-xs">
-              <span className="text-muted">NEXT PAYOUT</span>
-              <span>Dec 15</span>
+          <button onClick={() => open("earnings")} className="group mt-6 flex w-full items-center justify-between rounded-xl bg-cream p-4 text-left transition hover:bg-cream-2">
+            <div>
+              <div className="text-sm text-muted">Next payout · Dec 15</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums tracking-[-0.02em]">$2,860.00</div>
             </div>
-            <div className="mt-2 font-mono text-2xl">$2,860.00</div>
+            <Icon name="arrowRight" className="size-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
           </button>
         </Panel>
       </div>
@@ -112,11 +118,11 @@ export function InviteTable({
     <Panel className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
         <FilterTabs value={filter} onChange={setFilter} count={count} id="ov" />
-        <span className="label text-muted">Sorted by match</span>
+        <span className="text-sm text-muted">Sorted by match</span>
       </div>
       <div className="hidden grid-cols-[96px_1fr_110px_120px_90px_170px] gap-4 border-b border-line px-5 py-2 md:grid">
         {["ID", "Engagement", "Match", "Rate", "Due", ""].map((h) => (
-          <span key={h} className="label text-[10px] text-muted">{h}</span>
+          <span key={h} className="text-xs font-medium text-muted">{h}</span>
         ))}
       </div>
       <ul>
@@ -131,7 +137,7 @@ export function InviteTable({
               transition={{ duration: 0.25 }}
               className="grid grid-cols-1 items-center gap-2 border-b border-line px-5 py-3.5 last:border-b-0 hover:bg-cream/60 md:grid-cols-[96px_1fr_110px_120px_90px_170px] md:gap-4"
             >
-              <span className="font-mono text-xs text-muted">{inv.id}</span>
+              <span className="text-sm tabular-nums text-muted">{inv.id}</span>
               <button onClick={() => onOpen(inv.id)} className="min-w-0 text-left">
                 <div className="truncate text-sm font-medium hover:text-blue">{inv.title}</div>
                 <div className="mt-0.5 flex gap-2 text-xs text-muted">
@@ -142,19 +148,19 @@ export function InviteTable({
               </button>
               <div className="flex items-center gap-2">
                 <Bar pct={inv.match} className="w-12" />
-                <span className="font-mono text-xs">{inv.match}%</span>
+                <span className="text-sm tabular-nums">{inv.match}%</span>
               </div>
-              <div className="font-mono text-xs">
+              <div className="text-sm tabular-nums">
                 {usd(inv.rate)}/h <span className="text-muted">· {inv.hours}h</span>
               </div>
-              <span className="font-mono text-xs text-muted">{inv.due}</span>
+              <span className="text-sm tabular-nums text-muted">{inv.due}</span>
               <div className="flex justify-start gap-2 md:justify-end">
                 <InviteActions inv={inv} respond={respond} />
               </div>
             </motion.li>
           ))}
         </AnimatePresence>
-        {shown.length === 0 && <Empty text={`No engagements match “${query || filter}”.`} />}
+        {shown.length === 0 && <Empty text={query ? `Nothing matches “${query}”` : `No ${filter} invitations`} hint={query ? "Try a client name, an ID like ENG-2291, or a type such as Audit." : "New briefs that fit your profile land here."} />}
       </ul>
     </Panel>
   );
@@ -165,9 +171,12 @@ export function InviteActions({ inv, respond, size = "sm" }: { inv: Invite; resp
   if (inv.status !== "new")
     return (
       <motion.span initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex items-center gap-2">
-        <Tag tone={inv.status === "accepted" ? "blue" : "ink"}>{inv.status === "accepted" ? "● Accepted" : "○ Declined"}</Tag>
-        <button onClick={() => respond(inv.id, "new")} className="text-xs text-muted underline-offset-2 hover:text-ink hover:underline">
-          Undo
+        <Tag tone={inv.status === "accepted" ? "blue" : "ink"}>
+          {inv.status === "accepted" ? <Icon name="check" className="size-3" strokeWidth={2.5} /> : <Dot filled={false} />}
+          {inv.status === "accepted" ? "Accepted" : "Declined"}
+        </Tag>
+        <button onClick={() => respond(inv.id, "new")} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-sm text-muted transition hover:bg-ink/5 hover:text-ink">
+          <Icon name="undo" className="size-3.5" /> Undo
         </button>
       </motion.span>
     );
@@ -206,7 +215,7 @@ export function FilterTabs<T extends string>({
         >
           {value === f && <motion.span layoutId={`tab-${id}`} className="absolute inset-0 rounded-md bg-cream ring-1 ring-line" />}
           <span className="relative">
-            {f} {count && <span className="font-mono text-[11px] text-muted">{count(f)}</span>}
+            {f} {count && <span className="ml-0.5 text-xs tabular-nums text-muted">{count(f)}</span>}
           </span>
         </button>
       ))}
@@ -214,8 +223,13 @@ export function FilterTabs<T extends string>({
   );
 }
 
-export function Empty({ text }: { text: string }) {
-  return <li className="list-none px-5 py-10 text-center text-sm text-muted">{text}</li>;
+export function Empty({ text, hint }: { text: string; hint?: string }) {
+  return (
+    <li className="list-none px-5 py-12 text-center">
+      <div className="text-sm font-medium">{text}</div>
+      {hint && <div className="mx-auto mt-1 max-w-xs text-sm text-muted">{hint}</div>}
+    </li>
+  );
 }
 
 export function matches(i: Invite, q: string) {

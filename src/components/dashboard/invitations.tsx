@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { usd, type Invite, type InviteStatus } from "@/lib/dashboard-data";
 import { Empty, FilterTabs, InviteActions, matches } from "./overview";
-import { Bar, PageHead, Panel, Tag } from "./ui";
+import { Bar, PageHead, Panel, PanelTitle, Tag } from "./ui";
 
 type Props = {
   invites: Invite[];
@@ -28,7 +28,6 @@ export function Invitations({ invites, query, respond, selected, select, notify 
   return (
     <>
       <PageHead
-        kicker="Inbox"
         title="Invitations"
         aside={<p className="max-w-xs text-sm text-muted">Invitations are scored by how well your verified profile fits the brief.</p>}
       />
@@ -49,19 +48,19 @@ export function Invitations({ invites, query, respond, selected, select, notify 
                   >
                     {on && <motion.span layoutId="inv-sel" className="absolute inset-y-0 left-0 w-[3px] bg-blue" />}
                     <div className="flex items-center justify-between gap-3">
-                      <span className="font-mono text-[11px] text-muted">{inv.id}</span>
+                      <span className="text-xs tabular-nums text-muted">{inv.id}</span>
                       <StatusTag s={inv.status} />
                     </div>
                     <div className="mt-1.5 text-sm font-medium">{inv.title}</div>
                     <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted">
                       <span>{inv.client}</span>
-                      <span className="font-mono text-ink">{inv.match}% match</span>
+                      <span className="tabular-nums text-ink">{inv.match}% match</span>
                     </div>
                   </button>
                 </li>
               );
             })}
-            {shown.length === 0 && <Empty text="Nothing here." />}
+            {shown.length === 0 && <Empty text={query ? `Nothing matches “${query}”` : `No ${filter} invitations`} hint={filter === "declined" ? "Invitations you decline are kept here for 30 days." : "New briefs that fit your profile land here."} />}
           </ul>
         </Panel>
 
@@ -78,8 +77,9 @@ export function Invitations({ invites, query, respond, selected, select, notify 
                 <div className="border-b border-line p-6">
                   <div className="flex flex-wrap items-center gap-2">
                     <Tag>{current.kind}</Tag>
-                    <span className="font-mono text-xs text-muted">{current.id}</span>
-                    <span className="font-mono text-xs text-muted">· Due {current.due}</span>
+                    <span className="text-sm tabular-nums text-muted">
+                      {current.id} · Due {current.due}
+                    </span>
                   </div>
                   <h2 className="display mt-3 text-3xl">{current.title}</h2>
                   <p className="mt-1 text-sm text-muted">{current.client}</p>
@@ -92,17 +92,17 @@ export function Invitations({ invites, query, respond, selected, select, notify 
                     ["Total", usd(current.rate * current.hours)],
                   ].map(([k, v], i) => (
                     <div key={k} className={`p-5 ${i ? "border-t border-line sm:border-t-0 sm:border-l" : ""}`}>
-                      <div className="label text-muted">{k}</div>
-                      <div className={`mt-2 font-mono text-2xl ${k === "Total" ? "text-blue" : ""}`}>{v}</div>
+                      <div className="text-sm text-muted">{k}</div>
+                      <div className={`mt-1 text-2xl font-semibold tabular-nums tracking-[-0.02em] ${k === "Total" ? "text-blue" : ""}`}>{v}</div>
                     </div>
                   ))}
                 </div>
 
                 <div className="grid gap-8 p-6 md:grid-cols-[1.4fr_1fr]">
                   <div>
-                    <div className="label text-muted">Brief</div>
+                    <PanelTitle>Brief</PanelTitle>
                     <p className="mt-2 text-[15px] leading-relaxed">{current.brief}</p>
-                    <div className="label mt-6 text-muted">Deliverables</div>
+                    <PanelTitle className="mt-6">Deliverables</PanelTitle>
                     <ul className="mt-2 space-y-2">
                       {current.deliverables.map((d) => (
                         <li key={d} className="flex gap-3 text-sm">
@@ -113,15 +113,13 @@ export function Invitations({ invites, query, respond, selected, select, notify 
                     </ul>
                   </div>
                   <div>
-                    <div className="label flex justify-between text-muted">
-                      Why you <span className="text-ink">{current.match}%</span>
-                    </div>
+                    <PanelTitle detail={`${current.match}% overall`}>Why you match</PanelTitle>
                     <ul className="mt-3 space-y-3">
                       {current.reasons.map(([k, v]) => (
                         <li key={k}>
                           <div className="flex justify-between text-sm">
                             <span>{k}</span>
-                            <span className="font-mono text-xs text-muted">{v}</span>
+                            <span className="text-sm tabular-nums text-muted">{v}</span>
                           </div>
                           <Bar pct={v} className="mt-1.5" />
                         </li>
@@ -144,9 +142,9 @@ export function Invitations({ invites, query, respond, selected, select, notify 
                       value={question}
                       onChange={(e) => setQuestion(e.target.value)}
                       placeholder="Ask the client a question…"
-                      className="w-full bg-transparent text-sm outline-none placeholder:text-ink/35"
+                      className="w-full bg-transparent text-sm outline-none"
                     />
-                    <button disabled={!question.trim()} className="rounded-full px-3 py-1.5 text-xs text-blue disabled:text-ink/30">
+                    <button disabled={!question.trim()} className="rounded-full px-3 py-1.5 text-sm font-medium text-blue transition hover:bg-blue/10 disabled:pointer-events-none disabled:text-muted">
                       Send
                     </button>
                   </form>

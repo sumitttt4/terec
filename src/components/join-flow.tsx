@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FIELDS, idFor, tierFor, type Expert } from "@/lib/expert";
+import { Dot, Icon } from "./icons";
 import { IdCard } from "./id-card";
 
 const STEPS = [
@@ -15,13 +16,14 @@ const STEPS = [
 
 type Verify = "idle" | "checking" | "done";
 
-export function JoinFlow() {
+/** `initialName` arrives from the hero; the parent remounts this with a new key on each hero submit. */
+export function JoinFlow({ initialName = "" }: { initialName?: string }) {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
   const [issued, setIssued] = useState(false);
   const [verify, setVerify] = useState<Verify>("idle");
   const [form, setForm] = useState({
-    name: "",
+    name: initialName,
     email: "",
     field: "",
     specialty: "",
@@ -55,6 +57,12 @@ export function JoinFlow() {
     true,
   ];
 
+  // Arriving from the hero: name is filled, so put the caret in email without
+  // fighting the smooth scroll (autoFocus would jump the page).
+  useEffect(() => {
+    if (initialName) document.getElementById("join-email")?.focus({ preventScroll: true });
+  }, [initialName]);
+
   useEffect(() => {
     if (verify !== "checking") return;
     const t = setTimeout(() => setVerify("done"), 2200);
@@ -72,12 +80,11 @@ export function JoinFlow() {
   }
 
   return (
-    <section id="join" className="border-t border-line bg-white">
+    <section id="join" className="scroll-mt-16 border-t border-line bg-white">
       <div className="mx-auto grid max-w-[1240px] gap-12 px-6 py-24 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
         {/* left: form */}
         <div>
-          <div className="label text-blue">02 — Join the network</div>
-          <h2 className="display mt-4 text-[clamp(44px,5vw,72px)]">
+          <h2 className="display text-[clamp(44px,5vw,72px)]">
             Four steps.
             <br />
             <span className="text-muted">One credential.</span>
@@ -105,17 +112,18 @@ export function JoinFlow() {
                       />
                     </div>
                     <div className="mt-3 flex items-center gap-2">
-                      <span className={`label ${state === "active" ? "text-blue" : "text-muted"}`}>
+                      <span className={`text-xs font-medium tabular-nums ${state === "active" ? "text-blue" : "text-muted"}`}>
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className={`text-sm ${state === "pending" ? "text-muted" : "text-ink"}`}>{s.label}</span>
                     </div>
                     <span
-                      className={`label mt-1 inline-block text-[10px] ${
-                        state === "active" ? "text-blue" : state === "done" ? "text-ink/70" : "text-ink/30"
+                      className={`mt-1 inline-flex items-center gap-1.5 text-xs ${
+                        state === "active" ? "text-blue" : state === "done" ? "text-ink" : "text-muted"
                       }`}
                     >
-                      {state === "done" ? "● Done" : state === "active" ? "● Active" : "○ Pending"}
+                      {state === "done" ? <Icon name="check" className="size-3" strokeWidth={2.5} /> : <Dot filled={state === "active"} />}
+                      {state === "done" ? "Done" : state === "active" ? "In progress" : "Up next"}
                     </span>
                   </button>
                 </li>
@@ -138,8 +146,7 @@ export function JoinFlow() {
                   animate={{ opacity: 1, y: 0 }}
                   className="rounded-2xl border border-line bg-cream p-8"
                 >
-                  <div className="label text-blue">Status · Issued</div>
-                  <h3 className="display mt-3 text-4xl">Welcome, {form.name.split(" ")[0]}.</h3>
+                  <h3 className="display text-4xl">Welcome, {form.name.split(" ")[0]}.</h3>
                   <p className="mt-3 max-w-md text-muted">
                     Your Terac Expert ID <span className="font-mono text-ink">{expert.id}</span> is live. We&apos;ll
                     start matching you with {form.field.toLowerCase()} engagements within 24 hours.
@@ -147,9 +154,9 @@ export function JoinFlow() {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Link
                       href="/dashboard"
-                      className="rounded-full bg-blue px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-deep"
+                      className="inline-flex items-center gap-2 rounded-full bg-blue px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-deep"
                     >
-                      Open your dashboard →
+                      Open your dashboard <Icon name="arrowRight" className="size-4" />
                     </Link>
                     <button
                       type="button"
@@ -182,7 +189,7 @@ export function JoinFlow() {
                   {step === 0 && (
                     <>
                       <Input label="Full name" value={form.name} onChange={(v) => set("name", v)} placeholder="Ada Okafor" />
-                      <Input label="Work email" type="email" value={form.email} onChange={(v) => set("email", v)} placeholder="ada@hospital.org" />
+                      <Input label="Work email" type="email" value={form.email} onChange={(v) => set("email", v)} placeholder="ada@hospital.org" id="join-email" />
                     </>
                   )}
 
@@ -277,7 +284,7 @@ export function JoinFlow() {
                       <Range label="Availability" value={form.hoursPerWeek} min={1} max={40} onChange={(v) => set("hoursPerWeek", v)} format={(v) => `${v} h/wk`} />
                       <div className="rounded-2xl bg-cream p-5 font-mono text-xs">
                         <div className="flex justify-between">
-                          <span className="text-muted">EST. MONTHLY</span>
+                          <span className="text-muted">Estimated monthly</span>
                           <span className="text-blue">${(form.rate * form.hoursPerWeek * 4.3).toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
                         </div>
                       </div>
@@ -292,12 +299,12 @@ export function JoinFlow() {
                 <button
                   type="button"
                   onClick={() => go(Math.max(0, step - 1))}
-                  className={`text-sm text-muted transition hover:text-ink ${step === 0 ? "invisible" : ""}`}
+                  className={`inline-flex items-center gap-1.5 text-sm text-muted transition hover:text-ink ${step === 0 ? "invisible" : ""}`}
                 >
-                  ← Back
+                  <Icon name="arrowLeft" className="size-4" /> Back
                 </button>
                 <div className="flex items-center gap-4">
-                  <span className="label text-muted">Step {String(step + 1).padStart(2, "0")}/04</span>
+                  <span className="text-sm text-muted">Step {step + 1} of 4</span>
                   <motion.button
                     type="submit"
                     whileTap={{ scale: 0.97 }}
@@ -314,10 +321,13 @@ export function JoinFlow() {
 
         {/* right: live preview */}
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <div className="dotgrid rounded-3xl border border-line bg-cream p-8 sm:p-12">
+          <div className="rounded-2xl border border-line bg-cream p-8 sm:p-12">
             <div className="mb-8 flex items-center justify-between">
-              <span className="label text-muted">Live preview</span>
-              <span className={`label ${issued ? "text-blue" : "text-muted"}`}>{issued ? "● Issued" : "○ Draft"}</span>
+              <span className="text-sm font-medium">Live preview</span>
+              <span className={`inline-flex items-center gap-1.5 text-sm ${issued ? "text-blue" : "text-muted"}`}>
+                <Dot filled={issued} />
+                {issued ? "Issued" : "Draft"}
+              </span>
             </div>
             <IdCard expert={expert} status={issued ? "issued" : "draft"} />
           </div>
@@ -338,6 +348,7 @@ function Input({
   type = "text",
   placeholder,
   autoFocus,
+  id,
 }: {
   label: string;
   value: string;
@@ -345,6 +356,7 @@ function Input({
   type?: string;
   placeholder?: string;
   autoFocus?: boolean;
+  id?: string;
 }) {
   return (
     <label className="block">
@@ -353,9 +365,10 @@ function Input({
         type={type}
         value={value}
         autoFocus={autoFocus}
+        id={id}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3.5 text-[15px] outline-none transition placeholder:text-ink/30 hover:border-ink/30 focus:border-blue focus:ring-4 focus:ring-blue/10"
+        className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3.5 text-[15px] outline-none transition hover:border-ink/30 focus:border-blue focus:ring-4 focus:ring-blue/10"
       />
     </label>
   );
@@ -405,5 +418,5 @@ function StatusTag({ state }: { state: Verify }) {
     checking: { t: "Checking", c: "text-blue border-blue/40" },
     done: { t: "Verified", c: "text-white bg-blue border-blue" },
   }[state];
-  return <span className={`label shrink-0 rounded-full border px-2.5 py-1 text-[10px] ${map.c}`}>{map.t}</span>;
+  return <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${map.c}`}>{map.t}</span>;
 }

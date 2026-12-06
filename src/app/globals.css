@@ -5,10 +5,13 @@
   --color-blue: #0a06f7;
   --color-blue-deep: #0704b8;
   --color-cream: #f7f6f2;
+  /* second neutral layer for app chrome (sidebar) */
+  --color-cream-2: #efeee8;
   --color-ink: #111111;
   --color-white: #ffffff;
   --color-line: rgb(17 17 17 / 0.1);
-  --color-muted: rgb(17 17 17 / 0.56);
+  /* 0.62 keeps secondary text >= 4.5:1 on cream and white */
+  --color-muted: rgb(17 17 17 / 0.62);
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   /* Manrope throughout. "mono" role = Manrope with tabular figures (no monospace). */
@@ -20,6 +23,20 @@
 html {
   background: var(--color-cream);
   color: var(--color-ink);
+  accent-color: var(--color-blue);
+  caret-color: var(--color-blue);
+  scrollbar-color: rgb(17 17 17 / 0.22) transparent;
+  scrollbar-width: thin;
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 body {
@@ -46,15 +63,11 @@ body {
   font-family: var(--font-sans);
   font-weight: 600;
   line-height: 0.98;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 
-/* subtle dot grid (Cursor/Exa style backgrounds) */
-.font-mono {
-  font-variant-numeric: tabular-nums slashed-zero;
-  letter-spacing: -0.01em;
-}
 
 @utility dotgrid {
   background-image: radial-gradient(rgb(17 17 17 / 0.12) 1px, transparent 1px);
@@ -64,6 +77,12 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-blue);
   outline-offset: 2px;
+}
+
+/* Text fields draw their own focus (border + ring on the field or its wrapper). */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

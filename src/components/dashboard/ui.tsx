@@ -2,20 +2,28 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { usd } from "@/lib/dashboard-data";
 
 export function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <section className={`rounded-2xl border border-line bg-white ${className}`}>{children}</section>;
 }
 
-export function PageHead({ kicker, title, aside }: { kicker: string; title: string; aside?: React.ReactNode }) {
+export function PageHead({ title, aside }: { title: string; aside?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <div className="label text-blue">{kicker}</div>
-        <h1 className="display mt-2 text-4xl">{title}</h1>
-      </div>
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-1">
+      <h1 className="display text-[2.25rem]">{title}</h1>
       {aside}
+    </div>
+  );
+}
+
+/** Panel heading: sentence case, with an optional quiet detail on the right. */
+export function PanelTitle({ children, detail, className = "" }: { children: React.ReactNode; detail?: React.ReactNode; className?: string }) {
+  return (
+    <div className={`flex items-baseline justify-between gap-4 ${className}`}>
+      <h2 className="text-sm font-semibold tracking-[-0.01em]">{children}</h2>
+      {detail != null && <span className="text-sm tabular-nums text-muted">{detail}</span>}
     </div>
   );
 }
@@ -28,7 +36,7 @@ const TONES = {
 } as const;
 
 export function Tag({ children, tone = "ink" }: { children: React.ReactNode; tone?: keyof typeof TONES }) {
-  return <span className={`label inline-block rounded-md px-2 py-1 text-[10px] ${TONES[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ${TONES[tone]}`}>{children}</span>;
 }
 
 export function Bar({ pct, className = "w-full" }: { pct: number; className?: string }) {
@@ -52,11 +60,11 @@ export function EarningsChart({ values, labels, height = "h-44" }: { values: num
     <div>
       <div className="flex items-start justify-between">
         <div>
-          <div className="label text-muted">Total · {values.length} months</div>
+          <div className="text-sm text-muted">Last {values.length} months</div>
           <div className="mt-2 font-mono text-2xl">{usd(values.reduce((a, b) => a + b, 0))}</div>
         </div>
         <div className="text-right">
-          <div className="label text-muted">{labels[active]}</div>
+          <div className="text-sm text-muted">{labels[active]}</div>
           <div className="mt-2 font-mono text-2xl text-blue">{usd(values[active])}</div>
         </div>
       </div>
@@ -80,8 +88,8 @@ export function EarningsChart({ values, labels, height = "h-44" }: { values: num
       </div>
       <div className="mt-2 flex gap-2">
         {labels.map((m, i) => (
-          <span key={m + i} className={`label flex-1 text-center text-[10px] ${i === active ? "text-ink" : "text-ink/35"}`}>
-            {values.length > 6 ? m[0] : m}
+          <span key={m + i} className={`flex-1 text-center text-xs ${i === active ? "font-medium text-ink" : "text-muted"}`}>
+            {values.length > 6 ? m.slice(0, 1) : m}
           </span>
         ))}
       </div>
@@ -89,20 +97,44 @@ export function EarningsChart({ values, labels, height = "h-44" }: { values: num
   );
 }
 
-export function Toast({ message }: { message: string | null }) {
+export type ToastMsg = { id: number; message: string; action?: { label: string; run: () => void } };
+
+/**
+ * Bottom-right, out of the content column. One at a time; dismissible;
+ * the shell clears it on tab change so messages never follow you around.
+ */
+export function Toast({ toast, onDismiss }: { toast: ToastMsg | null; onDismiss: () => void }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center" aria-live="polite">
-      <AnimatePresence>
-        {message && (
+    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center sm:inset-x-auto sm:right-6 sm:bottom-6" aria-live="polite">
+      <AnimatePresence mode="popLayout">
+        {toast && (
           <motion.div
-            key={message}
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            key={toast.id}
+            role="status"
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8 }}
-            className="rounded-full bg-ink px-4 py-2.5 text-sm text-white shadow-lg"
+            exit={{ opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.15 } }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl bg-ink py-2.5 pr-2 pl-3.5 text-sm text-white shadow-[0_12px_32px_-8px_rgba(17,17,17,0.45)] sm:w-auto"
           >
-            <span className="mr-2 text-blue">●</span>
-            {message}
+            <span className="grid size-5 shrink-0 place-items-center rounded-full bg-blue">
+              <Icon name="check" className="size-3" strokeWidth={2.5} />
+            </span>
+            <span className="min-w-0 flex-1">{toast.message}</span>
+            {toast.action && (
+              <button
+                onClick={() => {
+                  toast.action!.run();
+                  onDismiss();
+                }}
+                className="rounded-md px-2 py-1 font-medium text-[#8f8cff] transition hover:bg-white/10 hover:text-white"
+              >
+                {toast.action.label}
+              </button>
+            )}
+            <button onClick={onDismiss} aria-label="Dismiss" className="grid size-7 place-items-center rounded-md text-white/60 transition hover:bg-white/10 hover:text-white">
+              <Icon name="x" className="size-3.5" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

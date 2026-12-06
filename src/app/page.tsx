@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Hero } from "@/components/hero";
-import { JoinFlow } from "@/components/join-flow";
+import { Landing } from "@/components/landing";
 import { Logo } from "@/components/logo";
 
 export default function Home() {
@@ -25,9 +24,8 @@ export default function Home() {
         </nav>
       </header>
 
-      <Hero />
-
-      <section id="how" className="border-t border-line">
+      <Landing>
+      <section id="how" className="scroll-mt-16">
         <div className="mx-auto grid max-w-[1240px] md:grid-cols-3">
           {[
             ["01", "Verify once", "One identity and credential check. Your ID travels with you across every engagement."],
@@ -35,7 +33,7 @@ export default function Home() {
             ["03", "Get paid", "Set your rate. Track hours, ratings and payouts from a single workspace."],
           ].map(([n, t, d], i) => (
             <div key={n} className={`px-6 py-12 ${i > 0 ? "md:border-l md:border-line" : ""}`}>
-              <div className="label text-blue">{n}</div>
+              <div className="text-sm font-medium tabular-nums text-blue">{n}</div>
               <h3 className="display mt-4 text-2xl">{t}</h3>
               <p className="mt-3 max-w-xs text-[15px] leading-relaxed text-muted">{d}</p>
             </div>
@@ -43,14 +41,14 @@ export default function Home() {
         </div>
       </section>
 
-      <JoinFlow />
+      </Landing>
 
       <footer className="bg-ink text-white">
         <div className="mx-auto max-w-[1240px] px-6 pt-20 pb-10">
           <div className="display text-[clamp(64px,13vw,200px)] text-white">Know more.</div>
           <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
             <Logo className="h-5" inverted />
-            <span className="label text-white/50">© 2026 Terac · Studios 01</span>
+            <span className="text-sm text-white/60">© 2026 Terac. Studios 01.</span>
           </div>
         </div>
       </footer>

@@ -5,7 +5,8 @@ import { useState } from "react";
 import { IdCard } from "@/components/id-card";
 import { CREDENTIALS, type Credential } from "@/lib/dashboard-data";
 import { DEFAULT_EXPERT, type Expert } from "@/lib/expert";
-import { PageHead, Panel, Switch, Tag } from "./ui";
+import { Dot, Icon } from "@/components/icons";
+import { PageHead, Panel, PanelTitle, Switch, Tag } from "./ui";
 
 /** Lives in the dashboard shell so edits (saved or not) survive tab switches. */
 export type ProfileState = {
@@ -61,11 +62,11 @@ export function Profile({ state, update, notify }: Props) {
 
   return (
     <>
-      <PageHead kicker="Account" title="Profile & ID" />
+      <PageHead title="Profile & ID" aside={<p className="max-w-sm text-sm text-muted">Edits preview on your card as you type. Clients see them after you save.</p>} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-6">
-          <Panel className="dotgrid bg-cream p-8">
+          <Panel className="bg-cream p-8">
             <IdCard expert={draft} />
           </Panel>
 
@@ -89,11 +90,11 @@ export function Profile({ state, update, notify }: Props) {
         <div className="space-y-6">
           <Panel>
             <div className="flex items-center justify-between border-b border-line px-5 py-3">
-              <span className="label text-muted">Public profile</span>
+              <PanelTitle>Public profile</PanelTitle>
               <AnimatePresence>
                 {dirty && (
-                  <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="label text-blue">
-                    ● Unsaved changes
+                  <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1.5 text-sm text-blue">
+                    <Dot /> Unsaved changes
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -113,7 +114,7 @@ export function Profile({ state, update, notify }: Props) {
               </Field>
               <Field label="Bio" wide>
                 <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={3} maxLength={280} className={`${inputCls} resize-none`} />
-                <div className="mt-1 text-right font-mono text-[11px] text-muted">{bio.length}/280</div>
+                <div className={`mt-1 text-right text-xs tabular-nums ${bio.length > 260 ? "text-blue" : "text-muted"}`}>{bio.length} / 280</div>
               </Field>
               <Field label="Topics" wide group>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -128,8 +129,8 @@ export function Profile({ state, update, notify }: Props) {
                         className="inline-flex items-center gap-1.5 rounded-full bg-cream py-1 pr-1.5 pl-3 text-sm ring-1 ring-line"
                       >
                         {t}
-                        <button aria-label={`Remove ${t}`} onClick={() => setTopics(topics.filter((x) => x !== t))} className="grid size-5 place-items-center rounded-full text-muted hover:bg-ink hover:text-white">
-                          ×
+                        <button aria-label={`Remove ${t}`} onClick={() => setTopics(topics.filter((x) => x !== t))} className="grid size-5 place-items-center rounded-full text-muted transition hover:bg-ink hover:text-white">
+                          <Icon name="x" className="size-3" strokeWidth={2} />
                         </button>
                       </motion.span>
                     ))}
@@ -143,23 +144,24 @@ export function Profile({ state, update, notify }: Props) {
                         addTopic();
                       }
                     }}
-                    placeholder="Add topic + Enter"
-                    className="min-w-[140px] flex-1 rounded-md bg-transparent px-2 py-1 text-sm outline-none placeholder:text-ink/35 focus-visible:outline-none focus:bg-cream"
+                    placeholder={topics.length >= 8 ? "Up to 8 topics" : "Add a topic, press Enter"}
+                    disabled={topics.length >= 8}
+                    className="min-w-[140px] flex-1 rounded-md bg-transparent px-2 py-1 text-sm outline-none focus-visible:outline-none focus:bg-cream"
                   />
                 </div>
               </Field>
             </div>
             <div className="flex justify-end gap-2 border-t border-line p-4">
-              <button disabled={!dirty} onClick={() => update((s) => ({ draft: s.saved, bio: s.savedBio, topics: s.savedTopics }))} className="rounded-full px-4 py-2 text-sm text-muted hover:text-ink disabled:opacity-30">
+              <button disabled={!dirty} onClick={() => update((s) => ({ draft: s.saved, bio: s.savedBio, topics: s.savedTopics }))} className="rounded-full px-4 py-2 text-sm text-muted transition hover:text-ink disabled:pointer-events-none disabled:opacity-40">
                 Reset
               </button>
               <button
                 disabled={!dirty}
                 onClick={() => {
                   update((s) => ({ saved: s.draft, savedBio: s.bio, savedTopics: s.topics }));
-                  notify("Profile saved · ID card updated");
+                  notify("Profile saved. Your card is updated.");
                 }}
-                className="rounded-full bg-blue px-5 py-2 text-sm text-white transition hover:bg-blue-deep disabled:bg-ink/10 disabled:text-ink/40"
+                className="rounded-full bg-blue px-5 py-2 text-sm font-medium text-white transition hover:bg-blue-deep disabled:bg-ink/10 disabled:text-muted"
               >
                 Save changes
               </button>
@@ -168,29 +170,32 @@ export function Profile({ state, update, notify }: Props) {
 
           <Panel className="overflow-hidden">
             <div className="border-b border-line px-5 py-3">
-              <span className="label text-muted">Credentials</span>
+              <PanelTitle detail={`${creds.filter((c) => c.status === "Verified").length} of ${creds.length} verified`}>Credentials</PanelTitle>
             </div>
             <ul>
               {creds.map((c) => (
                 <li key={c.name} className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3.5 last:border-b-0">
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium">{c.name}</div>
-                    <div className="text-xs text-muted">
-                      {c.issuer} · <span className="font-mono">Expires {c.expires}</span>
+                    <div className="text-sm text-muted">
+                      {c.issuer} · <span className="tabular-nums">{c.expires === "—" ? "No expiry" : `Expires ${c.expires}`}</span>
                     </div>
                   </div>
                   {c.status === "Expiring" ? (
                     <button
                       onClick={() => {
                         setCreds(creds.map((x) => (x.name === c.name ? { ...x, status: "In review" } : x)));
-                        notify("Renewal submitted for review");
+                        notify("Renewal submitted. We'll review it within 2 business days.");
                       }}
-                      className="rounded-md bg-ink px-3 py-1.5 text-xs text-white transition hover:bg-blue"
+                      className="inline-flex items-center gap-2 rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue"
                     >
                       Renew
                     </button>
                   ) : (
-                    <Tag tone={c.status === "Verified" ? "blue" : "ink"}>{c.status === "Verified" ? "● Verified" : "○ In review"}</Tag>
+                    <Tag tone={c.status === "Verified" ? "blue" : "ink"}>
+                      {c.status === "Verified" ? <Icon name="check" className="size-3" strokeWidth={2.5} /> : <Dot filled={false} />}
+                      {c.status}
+                    </Tag>
                   )}
                 </li>
               ))}

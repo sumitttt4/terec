@@ -3,6 +3,7 @@
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useState, type PointerEvent } from "react";
 import { bitsFor, type Expert } from "@/lib/expert";
+import { Icon } from "./icons";
 import { Logo } from "./logo";
 
 type Props = {
@@ -124,9 +125,10 @@ export function IdCard({ expert, status = "issued", className = "" }: Props) {
                       initial={{ scale: 1.6, opacity: 0, rotate: -18 }}
                       animate={{ scale: 1, opacity: 1, rotate: -8 }}
                       transition={{ type: "spring", stiffness: 300, damping: 16, delay: 0.2 }}
-                      className="label grid size-11 place-items-center rounded-full border-2 border-white text-center text-[8px] leading-tight"
+                      aria-label="Verified"
+                      className="grid size-11 place-items-center rounded-full border-2 border-white"
                     >
-                      ✓<br />OK
+                      <Icon name="check" className="size-5" strokeWidth={2.5} />
                     </motion.span>
                   )}
                 </div>
@@ -159,7 +161,7 @@ export function IdCard({ expert, status = "issued", className = "" }: Props) {
           </div>
         </motion.div>
       </motion.div>
-      <p className="label mt-4 text-center text-muted">Hover to tilt · Click to flip</p>
+      <p className="mt-4 text-center text-xs text-muted">Hover to tilt, click to flip</p>
     </div>
   );
 }

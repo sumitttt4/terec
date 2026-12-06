@@ -1,0 +1,37 @@
+/**
+ * One authored icon family: 24px grid, 1.75 stroke, round caps.
+ * Replaces the Unicode glyphs that used to stand in for icons.
+ */
+const PATHS = {
+  overview: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
+  inbox: "M4 13l2.5-7.5A1 1 0 0 1 7.4 5h9.2a1 1 0 0 1 .9.5L20 13M4 13v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M4 13h4.5l1.5 2.5h4l1.5-2.5H20",
+  briefcase: "M9 6V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M4 8a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 12.5h16",
+  wallet: "M4 7a2 2 0 0 1 2-2h11v4M4 7v10a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2zM16 14h.01",
+  id: "M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM7 15c.5-1.5 1.6-2.2 2.5-2.2s2 .7 2.5 2.2M9.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM15 9.5h3M15 13h3",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  x: "M6 6l12 12M18 6L6 18",
+  arrowRight: "M5 12h14M13 6l6 6-6 6",
+  arrowLeft: "M19 12H5M11 6l-6 6 6 6",
+  undo: "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, className = "size-4", strokeWidth = 1.75 }: { name: IconName; className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden>
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
+
+/** Status dot: filled for done/positive, ring for pending. */
+export function Dot({ filled = true, className = "" }: { filled?: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-block size-1.5 shrink-0 rounded-full ${filled ? "bg-current" : "ring-1 ring-current ring-inset"} ${className}`}
+    />
+  );
+}
